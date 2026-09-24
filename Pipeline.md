@@ -2,25 +2,15 @@
 
 The specification separates four contracts. A new resolver does not change colouring, and the profiler does not change the resolver.
 
-```text
-Kraken2 whole-contig output
-        │
-        ▼
-cpp/kraken_count  →  species rollup
-        │
-assembly FASTA    →  cpp/kmer_knn (4-mer cosine, top-k 8, min_sim 0.15)
-        │
-        ▼
-node colours and edge colours (separate tables)
-        │
-        ▼
-MetaMetro colour_cfa → cfa_to_cdbg
-        │
-        ▼
-resolver (full distribution per node)
-        │
-        ▼
-length-weighted profile
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': { 'fontSize': '16px', 'fontFamily': 'arial', 'primaryColor': '#fff', 'primaryTextColor': '#000', 'primaryBorderColor': '#000', 'lineColor': '#000', 'secondaryColor': '#fff', 'tertiaryColor': '#fff'}}}%%
+graph TD
+    K[Kraken2 whole-contig output] --> C[Species k-mer colours]
+    G[Assembly graph] --> E[Edge colours]
+    C --> E
+    E --> M[MetaMetro CFA / CDBG]
+    M --> R[Named resolver]
+    R --> P[Length-weighted profile]
 ```
 
 Complex TCA→ToCUMG conversions from the specification are not implemented. The built-in MetaMetro path above is the one that runs.
