@@ -5,6 +5,7 @@
 | Path | Role |
 |------|------|
 | `examples/toy/data/` | Toy CLI JSON. Three nodes; neighbours correct a bad hard call |
+| `examples/*/RESULTS.md` | Scored communities. Rank is genus for `low75*`, family for `high*`, species for `heldout_genera` and `half_strains` |
 | `tests/test_colouring.py` | Taxonomy, explicit colour operations, toy L1 |
 | `tests/test_reprofile.py` | Unclassified bases counted once; partition rules |
 | `tests/test_kmer.py` | 4-mer graph builder limits |

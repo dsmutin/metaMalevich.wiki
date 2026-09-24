@@ -22,7 +22,19 @@ Species-rank scores from `benchmark/summary/metrics.tsv`. Lower L1 is better. Ma
 
 Enterococcus sp. DIV2432 (taxid 2774762) has truth relative abundance 0.081. The hard call gives 0.031, `probability_sum` gives 0.038, and `gated_neighbour` gives 0.020. Composition neighbours of those contigs are other Enterococcus contigs already labelled *E. faecalis* (1351), so mixing amplifies that swap instead of correcting it.
 
-`lca` and `bayesian_edge` stay in the bench as negative controls.
+`lca` and `bayesian_edge` stay in the bench as negative controls. Later hypotheses (`edge_union`, leakage, label drop, lock, rescue, mixture) are defined in [Resolution](Resolution). This table is the recorded `samovar10` comparison for the five rows above. It is not a score for those later hypotheses.
+
+## Example communities
+
+Each example writes its own table to `examples/<name>/RESULTS.md`. The score rank is the coarsest rank the design can still match. A species table is not the result when the database species is a different species by construction.
+
+| Examples | Score rank |
+|----------|------------|
+| `samovar10`, `examples/heldout_genera`, `examples/half_strains` | species |
+| `examples/low75`, `examples/low75half`, `examples/low75_enriched`, `examples/low75half_enriched` | genus |
+| `examples/high100`, `examples/half100half`, and the other `examples/high*` communities | family |
+
+Enriched examples repeat the same genera or families at 10× read depth. The assembly graph in those runs is the MEGAHIT FASTG, not the 4-mer kNN used for `samovar10`.
 
 ## Plots
 

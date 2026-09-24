@@ -68,4 +68,4 @@ python -m metamalevich bench --data-root . --dataset samovar10 --intermediate in
 
 ## Not installed by this recipe
 
-Kraken2, Bracken, Flye, and the assemblers named in the specification are not dependencies. The bench reads Kraken2 output that is already on disk. Coverage tools are not used: relative abundance is the share of contig bases.
+Kraken2, Kaiju, Bracken, Flye, and MEGAHIT are not conda dependencies of this package. The `samovar10` bench reads Kraken2 output that is already on disk. Example runners that simulate, classify, or assemble document those extra tools in the example README. Coverage tools are not used: relative abundance is the share of contig bases.

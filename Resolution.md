@@ -24,4 +24,23 @@ The node score for a taxon already in its own support is the product of its own 
 
 The specification also lists majority, weighted majority, path-aware search, local subgraphs, a GCN, and a hybrid with that GCN. Majority is implemented as an aggregation, not as a scored hypothesis. The others are not in the bench. See [Pipeline](Pipeline).
 
-On the toy graph (three nodes; the middle node is 0.6/0.4 toward the wrong species and both neighbours are the true species), neighbour resolution lowers L1 and the CLI requires `beats_initial`. That toy is not `samovar10`. The community result is on [Benchmark](Benchmark).
+## Further hypotheses
+
+These are scored with the five above. Parameters are `bench.HYPOTHESIS_PARAMETERS`.
+
+| Hypothesis | Graph | Parameters |
+|------------|-------|------------|
+| `edge_union` | line graph of the edges | Edge taxon is the sum of the two endpoint distributions |
+| `leakage` | contig | Decay 0.5, 4 iterations |
+| `leakage_flipped` | line graph | Decay 0.5, 4 iterations |
+| `label_drop` | contig | Drop a label below 0.05 on the node and below 0.05 on the neighbours |
+| `label_drop_flipped` | line graph | Same floors as `label_drop` |
+| `logistic_drop` | contig | Logistic fit on pseudo-label neighbour agreement, threshold 0.5 |
+| `logistic_drop_flipped` | line graph | Same fit and threshold |
+| `confident_lock` | contig | Confident 0.8, vote minimum 0.75, same genus |
+| `unanimous_rescue` | contig | Uncertain below 0.55, mix 0.5 |
+| `cut_then_leak` | contig | Confident 0.8, then leakage with decay 0.5 for 4 iterations |
+| `genus_plurality` | no | Confident 0.9, uncertain 0.5, prior is genus plurality |
+| `margin_mixture` | no | Margin 0.4. The argmax taxon is kept |
+
+On the toy graph (three nodes; the middle node is 0.6/0.4 toward the wrong species and both neighbours are the true species), neighbour resolution lowers L1 and the CLI requires `beats_initial`. That toy is not `samovar10`. The `samovar10` table and the example communities are on [Benchmark](Benchmark).

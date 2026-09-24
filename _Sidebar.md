@@ -15,5 +15,5 @@
 * [Testing](Testing)
 
 **Code**
-* [dsmutin/metaMalevich](https://github.com/dsmutin/metaMalevich)
+* [metaMalevich](https://github.com/dsmutin/metaMalevich)
 * [dsmutin/MetaMetro](https://github.com/dsmutin/MetaMetro)

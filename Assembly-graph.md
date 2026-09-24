@@ -17,3 +17,7 @@ Similarity is still all-pairs inside that top-k. `--max-nodes` defaults to 2000 
 ## What this graph is not
 
 It is not the Flye repeat graph, not a compacted de Bruijn graph, and not the missing kNN whose weights were stored only as a mean. Contig sequences are still the nodes. MetaMetro then compacts that coloured graph with `cfa_to_cdbg` without changing which contigs exist when there is no overlap to merge. GC and entropy are written as CFA floats. Coverage is not an input.
+
+## Example communities
+
+`examples/heldout_genera`, `examples/half_strains`, `examples/low75*`, and `examples/high*` colour the MEGAHIT assembly graph: `megahit_toolkit contig2fastg` on the kept `k<int>.contigs.fa`, stored as `work/megahit/assembly.fastg`. Reverse-complement FASTG records are dropped. A missing or sparse FASTG is not replaced by this 4-mer kNN. A method may add a second graph only by computing it from those contig sequences, and the write-up says it is not the assembler edge list.

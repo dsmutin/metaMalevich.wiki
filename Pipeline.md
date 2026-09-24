@@ -36,13 +36,13 @@ From section 40 of the specification. A row is filled only when that stage is in
 | 3 | Node and edge colours | Separate tables. Multi-label until a resolver runs |
 | 4 | ToCUMG | MetaMetro CFA, then CDBG. Posterior weights stay outside the uint8 mask |
 | 5 | TCA → ToCUMG | `bridge.export_tocumg`. Topology is checked unchanged |
-| 6 | Deterministic resolvers | Hard call, `probability_sum`, LCA, gated neighbour |
+| 6 | Deterministic resolvers | Hard call, `probability_sum`, LCA, gated neighbour, plus leakage, label drop, lock, rescue, and mixture rules in [Resolution](Resolution) |
 | 7 | Bayesian resolver | `bayesian_edge` |
 | 8 | Read-to-graph reassignment | Not implemented. `assigned_reads` is 0 |
 | 9 | Graph-aware profiler | `reprofile.profile_nodes`, weighted by node length |
 | 10 | GCN | Not started. The specification says not to start here |
 | 11 | Path-aware resolver | Not implemented. The score that is recorded is neighbour agreement |
-| 12 | Benchmark | `samovar10` hypotheses under `benchmark/{hypothesis}/` |
+| 12 | Benchmark | `samovar10` hypotheses under `benchmark/{hypothesis}/`. Example communities are scored by their own runners and written to `examples/*/RESULTS.md` |
 
 ## What a bench writes
 
@@ -78,10 +78,10 @@ Specified, and not built:
 | Read reassignment and Bracken-style read profiles | No read-to-contig map in the scored bundle |
 | Path-aware Bayesian resolution, local subgraphs, hybrid ML | Stopped at the deterministic milestone |
 | GCN, GraphSAGE, GAT | Section 40: do not start with the GCN |
-| Tier 1 besides contig Kraken2 (Bracken, MetaPhlAn) | Those outputs are not the scored comparison |
+| Tier 1 besides contig Kraken2 (Bracken, MetaPhlAn) | Not in the `samovar10` bench. Example communities also score Kaiju on the reads |
 | Tier 2 (GraphBin2, MetaCoAG, Bifrost, GGCAT) | Not run |
 | Posterior intervals, bootstrap, graph perturbation | Point estimates plus the node distribution are what is stored |
-| Ranks other than species in the scored F1 | Evaluation rolls labels to species |
+| One rank for every community | `samovar10`, `heldout_genera`, and `half_strains` score species. `low75*` scores genus. `high*` scores family. A finer rollup is not substituted when that rank is disjoint by construction |
 | `strong100` | Flye `edge_*` ids are not the `contig_*` ground truth |
 | Illumina Kraken bundles | Read-level output, no whole-contig file |
 
