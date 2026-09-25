@@ -23,9 +23,9 @@
 2. CLI write path: `tests/test_integration.py`
 3. Toy: `python examples/toy/run.py`
 4. Benchmark, when `samovar10/` is on disk: `python -m metamalevich bench --data-root . --benchmark benchmark`
-5. Full suite: GitHub Action `full-tests.yml` on release or `workflow_dispatch`
+5. Full suite: GitHub Action `full-tests.yml` on release, `workflow_dispatch`, or a push that edits that file. It then runs `python -m metamalevich solve` on `bubble_strain_2`, `synthetic_reads_2`, and `phage_10`.
 
-Required CI on every push or pull request to `master` or `main`: `required-tests.yml` (mandatory marker only), conda from `environment.yml`, with the MetaMetro submodule checked out. The default branch of the code repository is `master`. MetaMetro's own `full-tests` workflow builds the in-process benches (`metametro benchbuild --all`) and is the run that covers those colourings.
+Required CI on every push or pull request to `master` or `main`: `required-tests.yml` (mandatory marker only), conda from `environment.yml`, with the MetaMetro submodule checked out and installed into that env. The default branch of the code repository is `master`. `phage_10` is `phage_species_5_x10`. The GitHub runner records its contract. Assembling it needs samovar, MEGAHIT, and `data/raw/genomes/T{1,3,4,5,7}.fna`. MetaMetro's own `full-tests` workflow builds the in-process benches (`metametro benchbuild --all`).
 
 ## What the mandatory suite does not do
 
