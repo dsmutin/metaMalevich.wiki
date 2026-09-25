@@ -25,7 +25,7 @@
 4. Benchmark, when `samovar10/` is on disk: `python -m metamalevich bench --data-root . --benchmark benchmark`
 5. Full suite: GitHub Action `full-tests.yml` on release or `workflow_dispatch`
 
-Required CI on every push or pull request to `master` or `main`: `required-tests.yml` (mandatory marker only), conda from `environment.yml`. The default branch of the code repository is `master`.
+Required CI on every push or pull request to `master` or `main`: `required-tests.yml` (mandatory marker only), conda from `environment.yml`, with the MetaMetro submodule checked out. The default branch of the code repository is `master`. MetaMetro's own `full-tests` workflow builds the in-process benches (`metametro benchbuild --all`) and is the run that covers those colourings.
 
 ## What the mandatory suite does not do
 

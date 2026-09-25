@@ -23,7 +23,7 @@ From section 40 of the specification. A row is filled only when that stage is in
 |------|------|----------------|
 | 1 | Taxonomy model | `taxonomy.parse_kraken_report`: id, parent, rank, name, source, version |
 | 2 | TCA contract | `evidence.EvidenceGraph.apply` with explicit `replace` / `merge` / `intersect` / `subtract` |
-| 3 | Node and edge colours | Separate tables. Multi-label until a resolver runs |
+| 3 | Node and edge colours | MetaMetro colourings on the ToCUMG. This tree selects namespaces. It does not add a palette |
 | 4 | ToCUMG | MetaMetro CFA, then CDBG. Posterior weights stay outside the uint8 mask |
 | 5 | TCA → ToCUMG | `bridge.export_tocumg`. Topology is checked unchanged |
 | 6 | Deterministic resolvers | Hard call, `probability_sum`, LCA, gated neighbour, plus leakage, label drop, lock, rescue, and mixture rules in [Resolution](Resolution) |
@@ -32,7 +32,7 @@ From section 40 of the specification. A row is filled only when that stage is in
 | 9 | Graph-aware profiler | `reprofile.profile_nodes`, weighted by node length |
 | 10 | GCN | Not started. The specification says not to start here |
 | 11 | Path-aware resolver | Not implemented. The score that is recorded is neighbour agreement |
-| 12 | Benchmark | `samovar10` hypotheses under `benchmark/{hypothesis}/`. Example communities are scored by their own runners and written to `examples/*/RESULTS.md` |
+| 12 | Benchmark | Resolver scores for `samovar10` stay under `benchmark/{hypothesis}/`. Community graphs are MetaMetro `benchbuild` outputs. Example `RESULTS.md` files record the runs that already finished |
 
 ## What a bench writes
 

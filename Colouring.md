@@ -2,6 +2,8 @@
 
 TCA stores evidence. It does not pick a winning taxon.
 
+Colouring methods are registered in MetaMetro (`metametro benchbuild --list-colourings`). A benchbuild applies every auto colouring that can run. metaMalevich loads that ToCUMG and keeps the namespaces it was asked for (`--colouring kraken2`, `--colouring decaying`, and the other names in the MetaMetro registry). It does not implement a second palette. Decaying leakage used by the resolvers is the MetaMetro update.
+
 The scored colouring reads Kraken2 whole-contig output: the classified taxid in column 3, and the `taxid:count` k-mer pairs. `cpp/kraken_count` sums those pairs. Pairs that are not numeric are skipped.
 
 ## Species rollup

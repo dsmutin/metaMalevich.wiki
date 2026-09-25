@@ -5,7 +5,7 @@ Python 3.12. Conda is the only supported install. There is no pip-first path.
 ## Core install
 
 ```bash
-git clone https://github.com/dsmutin/metaMalevich
+git clone --recurse-submodules https://github.com/dsmutin/metaMalevich
 cd metaMalevich
 conda env create -f environment.yml
 conda activate metamalevich
@@ -13,7 +13,7 @@ python -m metamalevich --version
 python examples/toy/run.py
 ```
 
-`environment.yml` sets `PYTHONPATH=src`, so commands are run from the repository root. The env pins Python, pytest, numpy, pyyaml, pandas, Altair, and `gxx_linux-64`. The compiler builds `cpp/kraken_count` and `cpp/kmer_knn` on first use. Binaries are gitignored.
+`environment.yml` sets `PYTHONPATH=src:external/MetaMetro/src`, so commands are run from the repository root. The env pins Python, pytest, numpy, pyyaml, pandas, Altair, and `gxx_linux-64`. The compiler builds `cpp/kraken_count` and `cpp/kmer_knn` on first use. Binaries are gitignored.
 
 Check
 
@@ -26,26 +26,26 @@ pytest -m mandatory
 
 | Piece | Role |
 |-------|------|
-| `PYTHONPATH=src` | Import `metamalevich` without installing a console script |
+| `PYTHONPATH=src:external/MetaMetro/src` | Import `metamalevich` and the pinned MetaMetro checkout |
 | `python -m metamalevich` | CLI (`--version`, toy JSON, `bench` / `pipeline`) |
 | `gxx_linux-64` | Compile the Kraken counter and the 4-mer graph |
 | Altair | `benchmark/summary/*.html` |
 
 ## MetaMetro
 
-ToCUMG export calls MetaMetro `colour_cfa` then `cfa_to_cdbg`. The bench looks for a directory that contains `metametro/__init__.py`:
-
-| Order | Path |
-|-------|------|
-| 1 | `$METAMETRO_SRC` |
-| 2 | `external/MetaMetro/src` under the repository root |
-| 3 | `external/MetaMetro/src` under the current directory |
+[dsmutin/MetaMetro](https://github.com/dsmutin/MetaMetro) is a git submodule at `external/MetaMetro`. The recorded commit is the pin. Colouring methods (`kraken2`, `kaiju`, `composition_kmeans`, `read_depth`, `decaying`, and the rest of `metametro benchbuild --list-colourings`) and the community generators live in that repository. Its `full-tests` workflow runs `metametro benchbuild --all`.
 
 ```bash
-git clone --depth 1 https://github.com/dsmutin/MetaMetro external/MetaMetro
+git submodule update --init --recursive
 ```
 
-`external/` is gitignored. The bench fails if none of those trees import.
+`METAMETRO_SRC` overrides the submodule when it points at a directory that contains `metametro/__init__.py`. This package selects namespaces from a ToCUMG. It does not add a second colouring implementation.
+
+```bash
+python -m metamalevich --metametro-bench path/to/bench --colouring kraken2 --colouring decaying
+```
+
+Example scripts that walk NCBI stop unless `TAXDUMP` (a `nodes.dmp` file or its directory) and `SAMOVAR_SRC` (the Samovar checkout) are set. They do not embed a machine path.
 
 ## Bench command
 

@@ -9,6 +9,8 @@ The graph is the MEGAHIT FASTG on the example communities (`megahit_toolkit cont
 Version is the file `VERSION` in the code repository (currently read by the package; do not copy the number into other files).
 
 ```bash
+git clone --recurse-submodules https://github.com/dsmutin/metaMalevich
+cd metaMalevich
 conda env create -f environment.yml
 conda activate metamalevich
 python -m metamalevich --version
@@ -25,7 +27,7 @@ Source tree: [github.com/dsmutin/metaMalevich](https://github.com/dsmutin/metaMa
 
 | Page | What is there |
 |------|----------------|
-| [How to install](How-to-install) | Conda env, `PYTHONPATH=src`, C++ compiler, MetaMetro checkout, CLI. |
+| [How to install](How-to-install) | Conda env, the MetaMetro submodule, C++ compiler, CLI. |
 | [Testing](Testing) | Mandatory pytest, toy, `samovar10` bench, what is not a scored dataset. |
 
 ### Pipeline

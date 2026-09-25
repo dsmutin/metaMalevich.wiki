@@ -1,6 +1,8 @@
 # Benchmark
 
-Scored dataset: `samovar10`. 399 contigs, 10 genomes, whole-contig Kraken2, ground truth in `ground_truth/ground_truth.csv`. On this bundle `genome_abundance` matches each genome's share of contig bases, so L1 compares two base-fraction profiles. Coverage is not in the score.
+Community generators and their colourings are MetaMetro benches. `metametro benchbuild --list` prints the names. The ones that used to be example directories here are `3domain_genus_75` (low75), `4domain_family_100` (high100), `bacteria_species_20_heldout`, `bacteria_strain_10`, and the `_half` and `_x10` variants. `examples/*/run_example.py` forwards to that generator. MetaMetro's `full-tests` workflow runs `metametro benchbuild --all` for the in-process graphs. Strong100 and the samovar10 bundles are prebuilt. They are not generators in that registry.
+
+Scored resolver dataset in this repository: `samovar10`. 399 contigs, 10 genomes, whole-contig Kraken2, ground truth in `ground_truth/ground_truth.csv`. On this bundle `genome_abundance` matches each genome's share of contig bases, so L1 compares two base-fraction profiles. Coverage is not in the score.
 
 `samovar10_ont1b` repeats those inputs and is not run as a second dataset. `strong100` is not scored: Flye segment ids and the ground-truth contig ids are different sequences. Illumina directories have read-level Kraken2 only.
 
