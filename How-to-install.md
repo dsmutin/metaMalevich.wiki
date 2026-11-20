@@ -13,7 +13,7 @@ python -m metamalevich --version
 python examples/toy/run.py
 ```
 
-`environment.yml` sets `PYTHONPATH=src:external/MetaMetro/src`, so commands are run from the repository root. The env pins Python, pytest, numpy, pyyaml, pandas, Altair, and `gxx_linux-64`. The compiler builds `cpp/kraken_count` and `cpp/kmer_knn` on first use. Binaries are gitignored.
+Clone with `--recurse-submodules`: `environment.yml` installs MetaMetro from `external/MetaMetro`, so the submodule must be checked out before `conda env create`. Its pip section runs `pip install -e ./external/MetaMetro`, then `pip install -e .`. Nothing is added to `PYTHONPATH` or `sys.path`. The env pins Python, pytest, numpy, pyyaml, pandas, Altair, and `gxx_linux-64`. The compiler builds `cpp/kraken_count` and `cpp/kmer_knn` on first use. Binaries are gitignored.
 
 Check
 
@@ -26,26 +26,31 @@ pytest -m mandatory
 
 | Piece | Role |
 |-------|------|
-| `PYTHONPATH=src:external/MetaMetro/src` | Import `metamalevich` and the pinned MetaMetro checkout |
-| `python -m metamalevich` | CLI (`--version`, toy JSON, `bench` / `pipeline`) |
+| `pip install -e ./external/MetaMetro` | Installs `metametro` from the submodule |
+| `pip install -e .` | Installs `metamalevich` |
+| `python -m metamalevich` | CLI (`--version`, toy JSON, `bench` / `pipeline`, `solve`) |
 | `gxx_linux-64` | Compile the Kraken counter and the 4-mer graph |
 | Altair | `benchmark/summary/*.html` |
 
 ## MetaMetro
 
-[dsmutin/MetaMetro](https://github.com/dsmutin/MetaMetro) is a git submodule at `external/MetaMetro`. The recorded commit is the pin. Colouring methods (`kraken2`, `kaiju`, `composition_kmeans`, `read_depth`, `decaying`, and the rest of `metametro benchbuild --list-colourings`) and the community generators live in that repository. Its `full-tests` workflow runs `metametro benchbuild --all`.
+[dsmutin/MetaMetro](https://github.com/dsmutin/MetaMetro) is a required dependency with an exact version in `pyproject.toml` (`metametro==0.20.2`). It is installed editable from the git submodule at `external/MetaMetro`, whose commit is the matching tag (`v0.20.2`). Change the pin and the submodule commit together: `tests/test_paths.py` fails when the installed `metametro` version differs from the pin. MetaMetro is not installed from a git URL, because its version is read from the `VERSION` file at its repository root. Colouring methods (`kraken2`, `kaiju`, `composition_kmeans`, `read_depth`, `decaying`, and the rest of `metametro benchbuild --list-colourings`) and the community generators live in that repository. Its `full-tests` workflow runs `metametro benchbuild --all`.
+
+If the repository was cloned without `--recurse-submodules`:
 
 ```bash
 git submodule update --init --recursive
+pip install -e ./external/MetaMetro --no-deps
+pip install -e . --no-deps
 ```
 
-`METAMETRO_SRC` overrides the submodule when it points at a directory that contains `metametro/__init__.py`. This package selects namespaces from a ToCUMG. It does not add a second colouring implementation.
+After moving the submodule to a new tag, reinstall both packages the same way so the installed versions match the pin. There is no `METAMETRO_SRC` override and no `sys.path` lookup. This package selects namespaces from a ToCUMG. It does not add a second colouring implementation.
 
 ```bash
 python -m metamalevich --metametro-bench path/to/bench --colouring kraken2 --colouring decaying
 ```
 
-Example scripts that walk NCBI stop unless `TAXDUMP` (a `nodes.dmp` file or its directory) and `SAMOVAR_SRC` (the Samovar checkout) are set. They do not embed a machine path.
+Example scripts that walk NCBI stop unless `TAXDUMP` (a `nodes.dmp` file or its directory; `solve` needs the directory) and `SAMOVAR_SRC` (the Samovar checkout) are set. They do not embed a machine path.
 
 ## Bench command
 
@@ -65,6 +70,41 @@ python -m metamalevich bench --data-root . --dataset samovar10 --intermediate in
 | `-o` | stdout | JSON summary path |
 
 `pipeline` is the same entry as `bench`. With no command, the CLI runs the toy and prints JSON.
+
+## Solve command
+
+`solve` builds MetaMetro benches and resolves their `kraken2` taxa:
+
+```bash
+python -m metamalevich solve --bench bubble_strain_2 \
+  --kraken-output kraken.tsv --taxdump "$TAXDUMP" --workdir solve_out
+```
+
+| Flag | Default | Meaning |
+|------|---------|---------|
+| `--bench` | required | MetaMetro bench name; repeat. `phage_10` is `phage_species_5_x10` |
+| `--colouring` | `kraken2`, `composition_kmeans`, `decaying` | Layers to build; `kraken2` is required |
+| `--resolver` | `genus_plurality` | Also `gated_neighbour`, `probability_sum`, `hard` |
+| `--kraken-output` | none | Kraken2 per-sequence output; its sequence ids are CFA node ids |
+| `--kraken-db` | none | Kraken2 database for MetaMetro to classify with |
+| `--kaiju-output`, `--kaiju-db` | none | Kaiju inputs, passed to MetaMetro `build()` |
+| `--taxdump` | `$TAXDUMP` | NCBI TAXDUMP directory with `nodes.dmp` and `names.dmp` |
+| `--workdir` | temporary directory | Bench builds and `solve/<bench>/` outputs |
+| `--execute` | off | Assemble an external bench |
+| `-o` | stdout | JSON summary path |
+
+The classifier paths go to MetaMetro `build()` for every bench in the call, so one Kraken2 output fits one bench. Every `kraken2` colour value is an NCBI taxon id and must be in the TAXDUMP; the TAXDUMP is required once a Kraken2 input is given. Without `kraken2` in the colourings, `solve` stops.
+
+A bench without `--kraken-output` or `--kraken-db` is skipped with a reason (`build_status: skipped`), until MetaMetro ships pinned Kraken2 outputs for its benches. A summary where nothing failed but every built bench was skipped has `status: skipped` and exits 0. An external bench that is not assembled records its MetaMetro contract and the programs and files it still needs.
+
+Each solved bench writes, under `--workdir`:
+
+| File | Content |
+|------|---------|
+| `solve/<bench>/assignments.tsv` | `unitig_id`, `length`, argmax `taxon_id`, `name`, `rank`, `probability`, full `distribution` |
+| `solve/<bench>/profile.tsv` | Length-weighted profile: `taxon_id`, `name`, `rank`, `fraction`. Unresolved length is taxon 0 |
+
+The JSON summary repeats the profile as `profile_fractions`. `metrics` is computed after the resolver has run, from the bench gold `taxon` labels in `ground_truth/` (MetaMetro `load_bench_gold`); gold is never a colour layer. A unitig's gold is the union over its CFA nodes. `accuracy_any` counts a unitig as correct when its argmax is in that set; `accuracy`, `precision`, `recall`, and `f1` use unitigs with one gold taxon. When a bench has no gold, or its gold labels are bench names such as `taxon_1` instead of NCBI taxon ids, `metrics` is null and `metrics_reason` says why. That is the case for every current in-process bench.
 
 ## Not installed by this recipe
 

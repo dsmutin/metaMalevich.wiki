@@ -23,7 +23,7 @@
 2. CLI write path: `tests/test_integration.py`
 3. Toy: `python examples/toy/run.py`
 4. Benchmark, when `samovar10/` is on disk: `python -m metamalevich bench --data-root . --benchmark benchmark`
-5. Full suite: GitHub Action `full-tests.yml` on release, `workflow_dispatch`, or a push that edits that file. It then runs `python -m metamalevich solve` on `bubble_strain_2`, `synthetic_reads_2`, and `phage_10`.
+5. Full suite: GitHub Action `full-tests.yml` on release, `workflow_dispatch`, or a push that edits that file. It then runs `python -m metamalevich solve` on `bubble_strain_2`, `synthetic_reads_2`, and `phage_10`. The runner has no Kraken2 output for those benches yet, so the two in-process benches are skipped with a reason and `phage_10` records its contract; the step passes with `status: skipped`. `tests/test_solve.py` covers the solved path with a tiny Kraken2 file and TAXDUMP that exist only in the test.
 
 Required CI on every push or pull request to `master` or `main`: `required-tests.yml` (mandatory marker only), conda from `environment.yml`, with the MetaMetro submodule checked out and installed into that env. The default branch of the code repository is `master`. `phage_10` is `phage_species_5_x10`. The GitHub runner records its contract. Assembling it needs samovar, MEGAHIT, and `data/raw/genomes/T{1,3,4,5,7}.fna`. MetaMetro's own `full-tests` workflow builds the in-process benches (`metametro benchbuild --all`).
 

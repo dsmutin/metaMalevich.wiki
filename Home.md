@@ -27,7 +27,7 @@ Source tree: [github.com/dsmutin/metaMalevich](https://github.com/dsmutin/metaMa
 
 | Page | What is there |
 |------|----------------|
-| [How to install](How-to-install) | Conda env, the MetaMetro submodule, C++ compiler, CLI. |
+| [How to install](How-to-install) | Conda env, the pinned MetaMetro submodule, C++ compiler, CLI, `solve`. |
 | [Testing](Testing) | Mandatory pytest, toy, `samovar10` bench, what is not a scored dataset. |
 
 ### Pipeline
