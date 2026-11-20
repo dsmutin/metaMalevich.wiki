@@ -34,7 +34,7 @@ pytest -m mandatory
 
 ## MetaMetro
 
-[dsmutin/MetaMetro](https://github.com/dsmutin/MetaMetro) is a required dependency with an exact version in `pyproject.toml` (`metametro==0.21.0`). It is installed editable from the git submodule at `external/MetaMetro`, whose commit is the MetaMetro release with that `VERSION` (0.21.0 is commit `4ed0762` on MetaMetro `main`). Change the pin and the submodule commit together: `tests/test_paths.py` fails when the installed `metametro` version differs from the pin. MetaMetro is not installed from a git URL, because its version is read from the `VERSION` file at its repository root. Colouring methods (`kraken2`, `kaiju`, `composition_kmeans`, `read_depth`, `decaying`, and the rest of `metametro benchbuild --list-colourings`) and the community generators live in that repository. Its `full-tests` workflow runs `metametro benchbuild --all`.
+[dsmutin/MetaMetro](https://github.com/dsmutin/MetaMetro) is a required dependency with an exact version in `pyproject.toml` (`metametro==0.22.1`). It is installed editable from the git submodule at `external/MetaMetro`, whose commit is the matching tag (`v0.22.1`, commit `fdd0519`). Change the pin and the submodule commit together: `tests/test_paths.py` fails when the installed `metametro` version differs from the pin. MetaMetro is not installed from a git URL, because its version is read from the `VERSION` file at its repository root. Colouring methods (`kraken2`, `kaiju`, `composition_kmeans`, `read_depth`, `decaying`, and the rest of `metametro benchbuild --list-colourings`) and the community generators live in that repository. Its `full-tests` workflow runs `metametro benchbuild --all`.
 
 If the repository was cloned without `--recurse-submodules`:
 
@@ -88,14 +88,14 @@ python -m metamalevich solve --bench bubble_strain_2 \
 | `--kraken-output` | none | Kraken2 per-sequence output; its sequence ids are CFA node ids |
 | `--kraken-db` | none | Kraken2 database for MetaMetro to classify with |
 | `--kaiju-output`, `--kaiju-db` | none | Kaiju inputs, passed to MetaMetro `build()` |
-| `--taxdump` | `$TAXDUMP` | NCBI TAXDUMP directory with `nodes.dmp` and `names.dmp` |
+| `--taxdump` | `$TAXDUMP`, else MetaMetro's pinned TAXDUMP for a pinned bench | NCBI TAXDUMP directory with `nodes.dmp` and `names.dmp` |
 | `--workdir` | temporary directory | Bench builds and `solve/<bench>/` outputs |
 | `--execute` | off | Assemble an external bench |
 | `-o` | stdout | JSON summary path |
 
-The classifier paths go to MetaMetro `build()` for every bench in the call, so one Kraken2 output fits one bench. Every `kraken2` colour value is an NCBI taxon id and must be in the TAXDUMP; the TAXDUMP is required once a Kraken2 input is given. Without `kraken2` in the colourings, `solve` stops.
+The classifier paths go to MetaMetro `build()` for every bench in the call, so one Kraken2 output fits one bench. Every `kraken2` colour value is an NCBI taxon id and must be in the TAXDUMP; `--taxdump` or `TAXDUMP` is required once a Kraken2 path is given. A bench painted from a MetaMetro Kraken2 pin uses the trimmed TAXDUMP pinned beside it when neither is set; a given TAXDUMP always wins. Without `kraken2` in the colourings, `solve` stops.
 
-A bench without `--kraken-output` or `--kraken-db` is skipped with a reason (`build_status: skipped`), until MetaMetro ships pinned Kraken2 outputs for its benches. A summary where nothing failed but every built bench was skipped has `status: skipped` and exits 0. `phage_10` needs MetaMetro's pinned genomes; fetch them once with `metametro benchfetch phage_10` (it writes `T1.fna` … `T7.fna` to `data/raw/genomes` in the MetaMetro checkout, and a rerun downloads nothing). It is assembled with `--execute`, or when MetaMetro's own checks find the pinned genomes, samovar, and MEGAHIT. Otherwise it records its MetaMetro contract, and `missing` lists the errors MetaMetro raised: missing or changed genomes with the `metametro benchfetch` command, and programs absent from PATH.
+A bench has a Kraken2 input when `--kraken-output` or `--kraken-db` is given, or when MetaMetro pins a Kraken2 output for it (`metametro.bench.kraken_pin.kraken_pin`); MetaMetro then paints the `kraken2` layer from the pin. Only `phage_10` has a pin: Kraken2 2.17.2 on `k2_viral_20261022`, with an 80-taxon TAXDUMP slice. A bench with no Kraken2 input is skipped with a reason (`build_status: skipped`). `bubble_strain_2` and `synthetic_reads_2` have toy sequences, so they have no pin and stay skipped unless a Kraken2 output is given. A summary where nothing failed but every built bench was skipped has `status: skipped` and exits 0. `phage_10` needs MetaMetro's pinned genomes; fetch them once with `metametro benchfetch phage_10` (it writes `T1.fna` … `T7.fna` to `data/raw/genomes` in the MetaMetro checkout, and a rerun downloads nothing). It is assembled with `--execute`, or when MetaMetro's own checks find the pinned genomes, samovar, and MEGAHIT. Otherwise it records its MetaMetro contract, and `missing` lists the errors MetaMetro raised: missing or changed genomes with the `metametro benchfetch` command, and programs absent from PATH.
 
 Each solved bench writes, under `--workdir`:
 
