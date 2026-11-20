@@ -114,6 +114,8 @@ The JSON summary repeats the profile as `profile_fractions`. `metrics` is comput
 | `lineage_descendant` | The lineage hits where the argmax is a descendant of gold (for example a strain call on species gold) |
 | `unresolved` | No call, a call outside the TAXDUMP, or a call with no genus at or above it |
 
+Genus as the primary rank and the lineage rule (gold, an ancestor, or a descendant) are proposed by MetaMetro and pending Daniil's decision, like the #1173 threshold.
+
 `exact` keeps the exact-taxid scores: `accuracy_any` counts a unitig as correct when its argmax is in its gold set; `accuracy`, `precision`, `recall`, and `f1` use unitigs with one gold taxon. On `phage_10` (903 labelled unitigs): genus 718 (79.5%), species 45 (5.0%), lineage 870 (96.3%; 45 descendant hits), unresolved 180 (19.9%), exact 0. `solved` does not use the metrics yet; the #1173 threshold is pending. The rest of #280 (L1 distance, `metrics.json`, `solved` while `metrics` is null or 0) is #1194. Each built row records `build_options`, `identity_as_built` (MetaMetro's identity of the built graph) and `identity_canonical` (`metametro.bench.canonical_identity`, null when MetaMetro pins none); a default `phage_10` build gives `78121c1b…` for both. When a bench has no gold, or the gold labels on its graph nodes are bench names such as `taxon_1` instead of NCBI taxon ids (a stale entry in `taxon_values.tsv` does not count), `metrics` is null and `metrics_reason` says why. That is the case for every current in-process bench.
 
 ## Not installed by this recipe
