@@ -73,7 +73,7 @@ python -m metamalevich bench --data-root . --dataset samovar10 --intermediate in
 
 ## Solve command
 
-`solve` builds MetaMetro benches and resolves their `kraken2` taxa:
+`solve` builds MetaMetro benches with MetaMetro's default colouring set (`build(colourings=None)`) and resolves their `kraken2` taxa:
 
 ```bash
 python -m metamalevich solve --bench bubble_strain_2 \
@@ -83,7 +83,7 @@ python -m metamalevich solve --bench bubble_strain_2 \
 | Flag | Default | Meaning |
 |------|---------|---------|
 | `--bench` | required | MetaMetro bench name; repeat. `phage_10` is `phage_species_5_x10` |
-| `--colouring` | `kraken2`, `composition_kmeans`, `decaying` | Layers to build; `kraken2` is required |
+| `--colouring` | `kraken2`, `composition_kmeans`, `decaying` | Layers loaded for the resolver (the build always uses MetaMetro's default set); `kraken2` is required |
 | `--resolver` | `genus_plurality` | Also `gated_neighbour`, `probability_sum`, `hard` |
 | `--kraken-output` | none | Kraken2 per-sequence output; its sequence ids are CFA node ids |
 | `--kraken-db` | none | Kraken2 database for MetaMetro to classify with |
@@ -104,7 +104,16 @@ Each solved bench writes, under `--workdir`:
 | `solve/<bench>/assignments.tsv` | `unitig_id`, `length`, argmax `taxon_id`, `name`, `rank`, `probability`, full `distribution` |
 | `solve/<bench>/profile.tsv` | Length-weighted profile: `taxon_id`, `name`, `rank`, `fraction`. Unresolved length is taxon 0 |
 
-The JSON summary repeats the profile as `profile_fractions`. `metrics` is computed after the resolver has run, from the bench gold `taxon` labels in `ground_truth/` (MetaMetro `load_bench_gold`); gold is never a colour layer. A unitig's gold is the union over its CFA nodes. Metrics compare exact taxon ids, with no rank rollup: a genus call on a species-labelled unitig is wrong. Rank-aware scoring is #1173, and #280 stays open until it lands. The rest of #280 (L1 distance, `metrics.json`, `solved` while `metrics` is null or 0) is #1194. `accuracy_any` counts a unitig as correct when its argmax is in that set; `accuracy`, `precision`, `recall`, and `f1` use unitigs with one gold taxon. When a bench has no gold, or its gold labels are bench names such as `taxon_1` instead of NCBI taxon ids, `metrics` is null and `metrics_reason` says why. That is the case for every current in-process bench.
+The JSON summary repeats the profile as `profile_fractions`. `metrics` is computed after the resolver has run, from the bench gold `taxon` labels in `ground_truth/` (MetaMetro `load_bench_gold`); gold is never a colour layer. A unitig's gold is the union over its CFA nodes. Both the argmax and the gold are rolled up the TAXDUMP (#1173). Each metric has `hits`, `n` (labelled unitigs) and `value`:
+
+| Metric | Hit when |
+|---|---|
+| `genus` (primary) | The argmax and a gold taxon roll up to the same genus |
+| `species` | The argmax rolls up to a gold species; a strain or other node below species rolls up to its species, a genus call never matches |
+| `lineage` | The argmax is a gold taxon or one of its ancestors |
+| `unresolved` | No call, a call outside the TAXDUMP, or a call with no genus at or above it |
+
+`exact` keeps the exact-taxid scores: `accuracy_any` counts a unitig as correct when its argmax is in its gold set; `accuracy`, `precision`, `recall`, and `f1` use unitigs with one gold taxon. On `phage_10` (903 labelled unitigs): genus 718 (79.5%), species 45 (5.0%), lineage 825 (91.4%), unresolved 180 (19.9%), exact 0. `solved` does not use the metrics yet; the #1173 threshold is pending. The rest of #280 (L1 distance, `metrics.json`, `solved` while `metrics` is null or 0) is #1194. Each built row records `build_options`, `identity_as_built` (MetaMetro's identity of the built graph) and `identity_canonical` (`metametro.bench.canonical_identity`, null when MetaMetro pins none); a default `phage_10` build gives `78121c1b…` for both. When a bench has no gold, or its gold labels are bench names such as `taxon_1` instead of NCBI taxon ids, `metrics` is null and `metrics_reason` says why. That is the case for every current in-process bench.
 
 ## Not installed by this recipe
 
