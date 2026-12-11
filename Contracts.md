@@ -18,7 +18,7 @@ Change a row only together with tests. The specification's invariants are I1–I
 | I1 topology unchanged by TCA | `bridge.export_tocumg` checks the graph after `colour_cfa` |
 | I2 multi-label evidence kept until resolution | `evidence.EvidenceGraph.apply`; empty `layer_id` cannot `replace` |
 | I3 node and edge colours are separate | `node_colours` / `edge_colours`; edge colour is min of endpoints |
-| I4 resolvers return distributions | `resolve.resolve` |
+| I4 resolvers return distributions | `resolve.resolve` (`hard`, `probability_sum`, `gated_neighbour`, `bayesian_edge`) plus standalone resolvers (`genus_plurality`, `unanimous_rescue`, `confident_lock`, `label_drop`, `logistic_drop`, `cut_then_leak`, `margin_mixture`, `leakage`, `edge_union`) |
 | I5 no forced linearization | Contigs stay nodes. No path is required to emit a profile |
 | I6 provenance | `colour_layer.yaml` and the `metrics.yaml` manifest |
 | I7 taxonomy version | Kraken report path stored as the taxonomy version |

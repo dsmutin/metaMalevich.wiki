@@ -2,7 +2,7 @@
 
 Community generators and their colourings are MetaMetro benches. `metametro benchbuild --list` prints the names. The ones that used to be example directories here are `3domain_genus_75` (low75), `4domain_family_100` (high100), `bacteria_species_20_heldout`, `bacteria_strain_10`, and the `_half` and `_x10` variants. `examples/*/run_example.py` forwards to that generator. MetaMetro's `full-tests` workflow runs `metametro benchbuild --all` for the in-process graphs. Strong100 and the samovar10 bundles are prebuilt. They are not generators in that registry.
 
-Scored resolver dataset in this repository: `samovar10`. 399 contigs, 10 genomes, whole-contig Kraken2, ground truth in `ground_truth/ground_truth.csv`. On this bundle `genome_abundance` matches each genome's share of contig bases, so L1 compares two base-fraction profiles. Coverage is not in the score.
+Scored resolver dataset in this repository: `samovar10`. 399 contigs, 10 genomes, whole-contig Kraken2. Contig-level truth is read from `ground_truth/ground_truth.csv`, while genome abundance truth is read from `ground_truth/genome_to_taxonomy.csv` (`bench.py`). On this bundle `genome_abundance` matches each genome's share of contig bases, so L1 compares two base-fraction profiles. Coverage is not in the score.
 
 `samovar10_ont1b` repeats those inputs and is not run as a second dataset. `strong100` is not scored: Flye segment ids and the ground-truth contig ids are different sequences. Illumina directories have read-level Kraken2 only.
 
@@ -20,11 +20,20 @@ Species-rank scores from `benchmark/summary/metrics.tsv`. Lower L1 is better. Ma
 | `bayesian_edge` | 0.1594 | 0.886 | 0.912 | 0.934 | 0.0053 | no |
 | `lca` | 1.608 | 0.237 | 0.193 | 0.148 | 0.804 | no |
 
-`probability_sum` is the reprofile that improves both abundance and species F1. `gated_neighbour` has the lowest L1 and the highest neighbour agreement. Neighbour agreement is the quantity neighbour smoothing directly increases, so it is not an independent check. Macro F1 falls.
+In the full committed `benchmark/summary/metrics.tsv` and `benchmark/summary/versus_initial.yaml` (17 hypotheses, recorded at `v0.4.1`), **six** hypotheses satisfy `beats_initial: true` (both L1 down and macro F1 up vs `initial_colouring`):
 
-Enterococcus sp. DIV2432 (taxid 2774762) has truth relative abundance 0.081. The hard call gives 0.031, `probability_sum` gives 0.038, and `gated_neighbour` gives 0.020. Composition neighbours of those contigs are other Enterococcus contigs already labelled *E. faecalis* (1351), so mixing amplifies that swap instead of correcting it.
+| Hypothesis | L1 | Macro F1 | Accuracy | Neighbour agreement | Unclassified fraction | Beats initial |
+|------------|---:|---------:|---------:|--------------------:|----------------------:|:--------------|
+| `genus_plurality` | 0.1237 | 0.923 | 0.935 | 0.911 | ~0.0 | yes (best) |
+| `label_drop` | 0.1434 | 0.918 | 0.925 | 0.893 | 0.0102 | yes |
+| `margin_mixture` | 0.1439 | 0.918 | 0.925 | 0.893 | 0.0102 | yes |
+| `probability_sum` | 0.1441 | 0.918 | 0.925 | 0.893 | 0.0102 | yes |
+| `logistic_drop` | 0.1441 | 0.918 | 0.925 | 0.893 | 0.0102 | yes |
+| `unanimous_rescue` | 0.1441 | 0.918 | 0.925 | 0.893 | 0.0102 | yes |
 
-`lca` and `bayesian_edge` stay in the bench as negative controls. Later hypotheses (`edge_union`, leakage, label drop, lock, rescue, mixture) are defined in [Resolution](Resolution). This table is the recorded `samovar10` comparison for the five rows above. It is not a score for those later hypotheses.
+Among the earlier five hypotheses, `gated_neighbour` lowers L1 (`0.1378`) and raises neighbour agreement (`0.975`), but macro F1 falls (`0.878`) — neighbour agreement is the quantity smoothing directly increases, not an independent check. Enterococcus sp. DIV2432 (taxid 2774762) has truth relative abundance 0.081: the hard call gives 0.031, `probability_sum` gives 0.038, and `gated_neighbour` gives 0.020 because composition neighbours are other Enterococcus contigs already labelled *E. faecalis* (1351).
+
+`lca` and `bayesian_edge` stay in the bench as negative controls. All 17 hypotheses are scored in `benchmark/summary/metrics.tsv` (note: that committed snapshot is from `v0.4.1` and has not been recomputed on later releases).
 
 ## Example communities
 

@@ -11,7 +11,7 @@ The profile is the length-weighted posterior. It does not replace a soft distrib
 | ambiguous | maximum probability below 0.5 |
 | shared | maximum at least 0.5 and the second taxon at least 0.1 |
 | unique | maximum at least 0.5 and the second taxon below 0.1 |
-| unclassified | empty distribution, or taxon 0 |
+| unclassified | empty distribution (`_partition`); taxon 0 mass in a non-empty distribution is skipped from per-taxon sums and counted in `unclassified_bases`, while the node itself is partitioned by its `argmax` / second-highest probability (`reprofile.py:14-69`) |
 
 Shared nodes contribute to each taxon in proportion to the posterior. Unclassified mass is counted once: the taxon-0 portion and the residual `(1 - assigned) * length` are the same bases.
 
@@ -19,7 +19,7 @@ Shared nodes contribute to each taxon in proportion to the posterior. Unclassifi
 
 `taxon_id`, `rank`, `name`, `estimated_abundance`, `relative_abundance`, `assigned_bases`, `assigned_reads`, `unique_bases`, `shared_bases`, `ambiguous_bases`, `confidence`.
 
-`estimated_abundance` is assigned bases. The summary also reports `unclassified_bases` and `unclassified_fraction`.
+`estimated_abundance` is assigned bases. `confidence` for a taxon is its length-weighted mean posterior probability across all nodes where it has positive weight (`sum(prob * length) / sum(length)` over nodes with `prob > 0`, `reprofile.py:61-62, 87`). The summary also reports `unclassified_bases` and `unclassified_fraction`.
 
 ## Uncertainty that is stored
 

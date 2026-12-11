@@ -23,7 +23,7 @@ From section 40 of the specification. A row is filled only when that stage is in
 |------|------|----------------|
 | 1 | Taxonomy model | `taxonomy.parse_kraken_report`: id, parent, rank, name, source, version |
 | 2 | TCA contract | `evidence.EvidenceGraph.apply` with explicit `replace` / `merge` / `intersect` / `subtract` |
-| 3 | Node and edge colours | MetaMetro colourings on the ToCUMG. This tree selects namespaces. It does not add a palette |
+| 3 | Node and edge colours | In `solve` and `--metametro-bench`, MetaMetro colourings on the ToCUMG (this tree selects namespaces). In `bench` on `samovar10`, `bench.py` counts Kraken2 output directly (`cpp/kraken_count`), builds node/edge evidence tables, and exports a ToCUMG |
 | 4 | ToCUMG | MetaMetro CFA, then CDBG. Posterior weights stay outside the uint8 mask |
 | 5 | TCA → ToCUMG | `bridge.export_tocumg`. Topology is checked unchanged |
 | 6 | Deterministic resolvers | Hard call, `probability_sum`, LCA, gated neighbour, plus leakage, label drop, lock, rescue, and mixture rules in [Resolution](Resolution) |
@@ -55,9 +55,11 @@ Under `benchmark/{hypothesis}/{dataset}/`:
 | `profile.tsv` | Columns in section 29 of the specification |
 | `node_assignments.tsv` | Argmax taxon, probability, truth taxon, length |
 | `metrics.yaml` | Scores plus the reproducibility manifest (section 36) |
-| `summary.tsv` | One-line scores |
+| `summary.tsv` | Two-column `metric` / `value` key-value rows |
 
-`benchmark/summary/` holds `metrics.tsv`, `versus_initial.yaml`, and Altair `l1`, `f1`, and `abundance` HTML/JSON.
+`intermediate/{dataset}/` also writes `.meta` cache signature sidecars (`kraken_counts.tsv.meta`, `knn_edges.tsv.meta`) and `knn_edges.tsv.lengths.tsv`.
+
+`benchmark/summary/` holds `metrics.tsv`, `abundance_compare.tsv`, `versus_initial.yaml`, and Altair `l1`, `f1`, and `abundance` HTML/JSON.
 
 ## Not in this version
 

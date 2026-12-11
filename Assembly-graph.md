@@ -8,11 +8,11 @@
 
 A 21-mer minimizer Jaccard at the same `min_sim` kept 82 edges. Disjoint 100 kb contigs from one genome share few exact 21-mers, so that graph does not connect the contigs the composition graph connects.
 
-Similarity is still all-pairs inside that top-k. `--max-nodes` defaults to 2000 and the builder exits above it. The error text says the scan is meant for a few hundred contigs, because the comparison is quadratic.
+Similarity is still all-pairs inside that top-k. `--max-nodes` defaults to `2000` in `cpp/kmer_knn`, `native.kmer_graph(..., max_nodes=2000)`, `bench.run_benchmark(..., max_nodes=2000)`, and CLI `metamalevich bench --max-nodes N`. Above the limit `kmer_knn` exits non-zero and `native.kmer_graph` raises a `ValueError` stating the limit and how to raise `--max-nodes` or split/filter the FASTA.
 
 ## Cache
 
-`intermediate/{dataset}/knn_edges.tsv` is reused while a signature of the FASTA and the graph parameters still matches. Changing the FASTA or the parameters rebuilds the edges and the Kraken counts. Delete the intermediate directory to force a rebuild.
+`intermediate/{dataset}/knn_edges.tsv` (and its sibling `knn_edges.tsv.lengths.tsv`) is reused while its `.meta` signature (`kmer_knn.cpp` mtime, FASTA size/mtime, `top_k`, `min_sim`, and `max_nodes`) matches. `intermediate/{dataset}/kraken_counts.tsv` has its own separate `.meta` signature (`kraken_count.cpp` mtime and the Kraken input file's size/mtime); changing only the FASTA or k-mer parameters rebuilds `knn_edges.tsv` and does not invalidate `kraken_counts.tsv`. Delete the intermediate directory to force a full rebuild.
 
 ## What this graph is not
 

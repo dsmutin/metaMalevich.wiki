@@ -52,6 +52,16 @@ python -m metamalevich --metametro-bench path/to/bench --colouring kraken2 --col
 
 Example scripts that walk NCBI stop unless `TAXDUMP` (a `nodes.dmp` file or its directory; `solve` needs the directory) and `SAMOVAR_SRC` (the Samovar checkout) are set. They do not embed a machine path.
 
+## Native C++ build
+
+`cpp/kraken_count.cpp` and `cpp/kmer_knn.cpp` are compiled on first use by `metamalevich.native` (`g++ -O3 -std=c++17`, or `CXX` if set):
+
+| Env var / path | Role |
+|----------------|------|
+| `METAMALEVICH_CPP` | Override directory containing `kraken_count.cpp` and `kmer_knn.cpp` |
+| `$CONDA_PREFIX/share/metamalevich/cpp` | Installed fallback source directory when running outside a repo checkout |
+| `METAMALEVICH_CACHE` | Override directory where compiled native binaries are cached (default: `<source>/build` or temp cache) |
+
 ## Bench command
 
 Needs a dataset bundle next to the repo (not part of the git tree):
@@ -63,11 +73,15 @@ python -m metamalevich bench --data-root . --dataset samovar10 --intermediate in
 
 | Flag | Default | Meaning |
 |------|---------|---------|
+| `--version` | off | Print package version and exit |
 | `--data-root` | `.` | Directory that contains `samovar10/` |
 | `--dataset` | every name in `DATASETS` | Repeat to select one bundle |
 | `--benchmark` | `benchmark` | Hypothesis profiles and the summary |
 | `--intermediate` | `intermediate` | Reused Kraken counts, edges, CFA, CDBG |
-| `-o` | stdout | JSON summary path |
+| `--max-nodes` | `2000` | Maximum contigs accepted by `kmer_knn` |
+| `--metametro-bench` | none | MetaMetro benchbuild directory whose ToCUMG to inspect |
+| `--colouring` | all layers | ToCUMG colouring or namespace to keep (repeatable) |
+| `-o`, `--output` | stdout (`-`) | JSON summary path |
 
 `pipeline` is the same entry as `bench`. With no command, the CLI runs the toy and prints JSON.
 

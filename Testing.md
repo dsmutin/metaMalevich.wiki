@@ -9,9 +9,9 @@
 | `tests/test_colouring.py` | Taxonomy, explicit colour operations, toy L1 |
 | `tests/test_reprofile.py` | Unclassified bases counted once; partition rules |
 | `tests/test_kmer.py` | 4-mer graph builder limits |
-| `tests/test_bridge.py` | ToCUMG export keeps topology |
+| `tests/test_bridge.py` | ToCUMG export keeps topology (`optional` marker: runs in full suite, deselected by `-m mandatory` / `required-tests.yml`) |
 | `tests/test_evaluate.py` | L1 / F1 and the "both must improve" rule |
-| `samovar10/` | Closed community, 10 genomes, whole-contig Kraken2, 399 contigs. Not in git |
+| `samovar10/` | Closed community, 10 genomes, whole-contig Kraken2, 399 contigs (contig truth in `ground_truth/ground_truth.csv`, abundance truth in `ground_truth/genome_to_taxonomy.csv`). Not in git |
 | `intermediate/{dataset}/` | Kraken counts, kNN edges, CFA, CDBG. Not in git |
 | `benchmark/{hypothesis}/samovar10/` | Profile, node assignments, metrics |
 
