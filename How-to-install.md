@@ -54,13 +54,13 @@ Example scripts that walk NCBI stop unless `TAXDUMP` (a `nodes.dmp` file or its 
 
 ## Native C++ build
 
-`cpp/kraken_count.cpp` and `cpp/kmer_knn.cpp` are compiled on first use by `metamalevich.native` (`g++ -O3 -std=c++17`, or `CXX` if set):
+`cpp/kraken_count.cpp` and `cpp/kmer_knn.cpp` are compiled on first use by `metamalevich.native` with `-O3 -std=c++17`, looking up `g++` or `x86_64-conda-linux-gnu-g++` in `PATH` (`CXX` is not read):
 
 | Env var / path | Role |
 |----------------|------|
 | `METAMALEVICH_CPP` | Override directory containing `kraken_count.cpp` and `kmer_knn.cpp` |
 | `$CONDA_PREFIX/share/metamalevich/cpp` | Installed fallback source directory when running outside a repo checkout |
-| `METAMALEVICH_CACHE` | Override directory where compiled native binaries are cached (default: `<source>/build` or temp cache) |
+| `METAMALEVICH_CACHE` | Cache directory for compiled binaries when not building inside a writable repo `cpp/` directory (default: `~/.cache/metamalevich`; a writable checkout's `cpp/` is used directly) |
 
 ## Bench command
 
@@ -79,9 +79,9 @@ python -m metamalevich bench --data-root . --dataset samovar10 --intermediate in
 | `--benchmark` | `benchmark` | Hypothesis profiles and the summary |
 | `--intermediate` | `intermediate` | Reused Kraken counts, edges, CFA, CDBG |
 | `--max-nodes` | `2000` | Maximum contigs accepted by `kmer_knn` |
-| `--metametro-bench` | none | MetaMetro benchbuild directory whose ToCUMG to inspect |
-| `--colouring` | all layers | ToCUMG colouring or namespace to keep (repeatable) |
 | `-o`, `--output` | stdout (`-`) | JSON summary path |
+
+Standalone ToCUMG inspection mode (separate from `bench` / `solve`): pass `--metametro-bench DIR` (optionally repeated `--colouring NAME`, default all layers) to print unitig/link/namespace stats as JSON.
 
 `pipeline` is the same entry as `bench`. With no command, the CLI runs the toy and prints JSON.
 
