@@ -2,7 +2,7 @@
 
 The profile is the length-weighted posterior. It does not replace a soft distribution with a hard label. Coverage is not used. Relative abundance is the share of contig bases, so unclassified bases stay in the denominator.
 
-`assigned_reads` is 0. The scored bundle has no read-to-graph map, so read reassignment from the specification is not performed.
+When read-to-node alignments (`node_reads`, `unmapped_reads`) are passed to `reprofile.profile_nodes`, `assigned_reads` distributes each node's mapped reads by its posterior and `unclassified_reads` collects unmapped and unclassified read mass. Without a read-to-graph map (as in the scored `samovar10` bundle), both remain `0`.
 
 ## Node partition
 
