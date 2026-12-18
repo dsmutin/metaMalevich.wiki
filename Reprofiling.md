@@ -17,10 +17,10 @@ Shared nodes contribute to each taxon in proportion to the posterior. Unclassifi
 
 ## Profile columns
 
-`taxon_id`, `rank`, `name`, `estimated_abundance`, `relative_abundance`, `assigned_bases`, `assigned_reads`, `unique_bases`, `shared_bases`, `ambiguous_bases`, `confidence`.
+`taxon_id`, `rank`, `name`, `estimated_abundance`, `relative_abundance`, `assigned_bases`, `assigned_reads`, `unique_bases`, `shared_bases`, `ambiguous_bases`, `confidence`, `abundance_ci_low`, `abundance_ci_high`, `relative_abundance_ci_low`, `relative_abundance_ci_high`.
 
 `estimated_abundance` is assigned bases. `confidence` for a taxon is its length-weighted mean posterior probability across all nodes where it has positive weight (`sum(prob * length) / sum(length)` over nodes with `prob > 0`, `reprofile.py:61-62, 87`). The summary also reports `unclassified_bases` and `unclassified_fraction`.
 
 ## Uncertainty that is stored
 
-The node distribution and the unique/shared/ambiguous/unclassified base counts. Posterior intervals, bootstrap intervals, and graph-perturbation intervals from the specification are not computed.
+The node distribution, the unique/shared/ambiguous/unclassified base counts, and an analytical 95% posterior interval per taxon (`abundance_ci_low`, `abundance_ci_high`, `relative_abundance_ci_low`, `relative_abundance_ci_high`) from the independent-node Bernoulli variance `sum(length^2 * prob * (1 - prob))` with `z = 1.96`, clamped to `[0, total_length]` and `[0, 1]`. Bootstrap intervals and graph-perturbation intervals from the specification are not computed.

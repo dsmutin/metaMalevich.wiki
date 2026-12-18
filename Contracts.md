@@ -33,7 +33,7 @@ Change a row only together with tests. The specification's invariants are I1–I
 |----------|--------|
 | Read reassignment (`assigned_reads`) | Column exists and is 0 |
 | Path consistency | Replaced by neighbour agreement. Not a path score |
-| Uncertainty intervals | Not computed |
+| Uncertainty intervals | Analytical 95% posterior interval per taxon in `reprofile.profile_nodes`; bootstrap and graph-perturbation intervals not computed |
 | One rank for every community | `samovar10` bench is species. Example communities use the rank named in [Benchmark](Benchmark) |
 | Baselines B1–B8 beyond contig Kraken2 | Not run |
 | GCN and path-aware resolvers | Not implemented |
