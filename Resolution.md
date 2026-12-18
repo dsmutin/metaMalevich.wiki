@@ -22,7 +22,7 @@ The node score for a taxon already in its own support is the product of its own 
 
 ## What was not run
 
-The specification also lists majority, weighted majority, path-aware search, local subgraphs, a GCN, and a hybrid with that GCN. Majority is implemented as an aggregation, not as a scored hypothesis. The others are not in the bench. See [Pipeline](Pipeline).
+The specification also lists majority, weighted majority, path-aware search, local subgraphs, a GCN, and a hybrid with that GCN. Majority is implemented as an aggregation, not as a scored hypothesis. The others are not in the bench (a draft plan for GCN, GraphSAGE, and GAT lives in `docs/gnn-plan.md`). See [Pipeline](Pipeline).
 
 ## Further hypotheses
 

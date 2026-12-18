@@ -30,7 +30,7 @@ From section 40 of the specification. A row is filled only when that stage is in
 | 7 | Bayesian resolver | `bayesian_edge` |
 | 8 | Read-to-graph reassignment | Not implemented. `assigned_reads` is 0 |
 | 9 | Graph-aware profiler | `reprofile.profile_nodes`, weighted by node length |
-| 10 | GCN | Not started. The specification says not to start here |
+| 10 | GCN | Draft plan in `docs/gnn-plan.md`; implementation not started. The specification says not to start here |
 | 11 | Path-aware resolver | Not implemented. The score that is recorded is neighbour agreement |
 | 12 | Benchmark | Resolver scores for `samovar10` stay under `benchmark/{hypothesis}/`. Community graphs are MetaMetro `benchbuild` outputs. Example `RESULTS.md` files record the runs that already finished |
 
@@ -69,10 +69,10 @@ Specified, and not built:
 |------|------------------|
 | Read reassignment and Bracken-style read profiles | No read-to-contig map in the scored bundle |
 | Path-aware Bayesian resolution, local subgraphs, hybrid ML | Stopped at the deterministic milestone |
-| GCN, GraphSAGE, GAT | Section 40: do not start with the GCN |
+| GCN, GraphSAGE, GAT | Section 40: do not start with the GCN (draft plan in `docs/gnn-plan.md`) |
 | Tier 1 besides contig Kraken2 (Bracken, MetaPhlAn) | Not in the `samovar10` bench. Example communities also score Kaiju on the reads |
 | Tier 2 (GraphBin2, MetaCoAG, Bifrost, GGCAT) | Not run |
-| Posterior intervals, bootstrap, graph perturbation | Point estimates plus the node distribution are what is stored |
+| Bootstrap, graph perturbation | Analytical 95% posterior intervals are stored in `profile.tsv` (`reprofile.profile_nodes`); bootstrap and graph perturbation are not implemented |
 | One rank for every community | `samovar10`, `heldout_genera`, and `half_strains` score species. `low75*` scores genus. `high*` scores family. A finer rollup is not substituted when that rank is disjoint by construction |
 | `strong100` | Flye `edge_*` ids are not the `contig_*` ground truth |
 | Illumina Kraken bundles | Read-level output, no whole-contig file |
