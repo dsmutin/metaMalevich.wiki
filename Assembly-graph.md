@@ -12,7 +12,7 @@ Similarity is still all-pairs inside that top-k. `--max-nodes` defaults to `2000
 
 ## Cache
 
-`intermediate/{dataset}/knn_edges.tsv` (and its sibling `knn_edges.tsv.lengths.tsv`) is reused while its `.meta` signature (`kmer_knn.cpp` mtime, FASTA size/mtime, `top_k`, `min_sim`, and `max_nodes`) matches. `intermediate/{dataset}/kraken_counts.tsv` has its own separate `.meta` signature (`kraken_count.cpp` mtime and the Kraken input file's size/mtime); changing only the FASTA or k-mer parameters rebuilds `knn_edges.tsv` and does not invalidate `kraken_counts.tsv`. Delete the intermediate directory to force a full rebuild.
+`intermediate/{dataset}/knn_edges.tsv` (and its sibling `knn_edges.tsv.lengths.tsv`) is reused while its `.meta` signature (`kmer_knn.cpp` mtime, FASTA size/mtime/SHA-256, `top_k`, `min_sim`, and `max_nodes`) matches. `intermediate/{dataset}/kraken_counts.tsv` has its own `.meta` signature (`kraken_count.cpp` mtime, the Kraken input file's size/mtime/SHA-256, and the FASTA size/SHA-256); changing the FASTA content invalidates both `knn_edges.tsv` and `kraken_counts.tsv`, while changing only k-mer parameters rebuilds `knn_edges.tsv`. Delete the intermediate directory to force a full rebuild.
 
 ## What this graph is not
 
