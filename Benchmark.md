@@ -88,3 +88,19 @@ Altair files in `benchmark/summary/`:
 ## Manifest
 
 Each `metrics.yaml` records the section 36 fields that this run actually has: input graph, 4-mer cosine method, k = 4, assembler note, TCA method, taxonomy report path, classifier `kraken2`, resolver name and parameters, profiling method, and software version. There is no random seed: the resolvers are deterministic. The manifest does not invent a NCBI taxonomy release or a read-mapper version.
+
+## Synthetic MetaMetro benches vs raw Kraken 2 baseline (#1369)
+
+`metamalevich.compare` provides reproducible comparisons of metaMalevich resolvers against the raw Kraken 2 (`hard`) baseline on MetaMetro synthetic benches (`bubble_strain_2`, `synthetic_reads_2`, `phage_10`) without needing an external Kraken 2 database in CI (`tests/test_compare.py`, full write-up in `docs/kraken2-baseline-comparison.md`).
+
+On canonical `phage_10` (`phage_species_5_x10`, 903 labelled unitigs, identical across `kraken2` and `kraken2+composition_kmeans+decaying` with `max_profile_l1_diff = 0.0`):
+
+| Resolver | Species hits | Species F1 | Genus hits | Genus F1 | Δ Genus F1 | Family hits | Deepest recall | Unresolved | Genus L1 | Δ Genus L1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `hard` (Kraken 2 baseline) | 113 | 0.222 | 718 | 0.883 | — | 863 | 0.949 | 180 | 0.753 | — |
+| `probability_sum` | 113 | 0.222 | 718 | 0.883 | +0.000 | 863 | 0.949 | 180 | 0.753 | +0.000 |
+| `genus_plurality` | 45 | 0.095 | 718 | 0.883 | +0.000 | 863 | 0.950 | 180 | 0.192 | -0.560 |
+| `gated_neighbour` | 54 | 0.113 | 642 | 0.825 | -0.058 | 858 | 0.939 | 249 | 0.729 | -0.023 |
+| `path_consensus` | 99 | 0.197 | 707 | 0.875 | -0.008 | 880 | 0.967 | 190 | 0.673 | -0.080 |
+
+Summary: `genus_plurality` cuts genus profile L1 by `-0.560` while keeping genus F1 at `0.883` (trading species hits `113 -> 45`), `path_consensus` improves family hits (`863 -> 880`) and deepest recall (`0.949 -> 0.967`) with `-0.080` genus L1, `gated_neighbour` hurts classification (`-0.058` genus F1, `249` unresolved), and all resolvers are completely invariant to adding non-taxonomic colouring layers.
