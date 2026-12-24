@@ -30,3 +30,8 @@ Required CI on every push or pull request to `master` or `main`: `required-tests
 ## What the mandatory suite does not do
 
 It does not download Kraken indexes, does not assemble reads, and does not require the `samovar10` bundle. The community scores on [Benchmark](Benchmark) are a separate run.
+
+## Stability and multi-member unitig weighting (#1370)
+
+- `tests/test_tocumg.py` (mandatory) covers multi-member unitig aggregation over `cdbg.color_weights`: `mapping.length` scaling, summation across members, fallback to `unitig.members` when `mapping` is empty, `cfa_to_unitig` priority over `unitig_id` collisions, filtering of zero/negative/NaN/inf/other-namespace weights, and omission of zero-weight taxa.
+- `tests/test_stability.py` (mandatory) stress-tests all five resolvers (`hard`, `probability_sum`, `genus_plurality`, `gated_neighbour`, `path_consensus`) on empty graphs, isolated components, self-loops and parallel edges, unknown taxids outside the loaded TAXDUMP, 5-run determinism, and input-order invariance. See `docs/stability-coverage.md` for details.
