@@ -23,7 +23,7 @@ From section 40 of the specification. A row is filled only when that stage is in
 |------|------|----------------|
 | 1 | Taxonomy model | `taxonomy.parse_kraken_report`: id, parent, rank, name, source, version |
 | 2 | TCA contract | `evidence.EvidenceGraph.apply` with explicit `replace` / `merge` / `intersect` / `subtract` |
-| 3 | Node and edge colours | In `solve` and `--metametro-bench`, MetaMetro colourings on the ToCUMG (this tree selects namespaces). In `bench` on `samovar10`, `bench.py` counts Kraken2 output directly (`cpp/kraken_count`), builds node/edge evidence tables, and exports a ToCUMG |
+| 3 | Node and edge colours | In `solve` and `--metametro-bench`, MetaMetro colourings on the ToCUMG (this tree selects namespaces). In `bench` on `samovar10`, `bench.py` still counts Kraken2 output directly (`cpp/kraken_count`), builds its own `taxon` node/edge evidence tables, exports a ToCUMG, and ignores `--colouring` (open in `todo.md`, #325 / CAM1-83) |
 | 4 | ToCUMG | MetaMetro CFA, then CDBG. Posterior weights stay outside the uint8 mask |
 | 5 | TCA → ToCUMG | `bridge.export_tocumg`. Topology is checked unchanged |
 | 6 | Deterministic resolvers | Hard call, `probability_sum`, LCA, gated neighbour, plus leakage, label drop, lock, rescue, and mixture rules in [Resolution](Resolution) |

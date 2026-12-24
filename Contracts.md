@@ -37,6 +37,7 @@ Change a row only together with tests. The specification's invariants are I1–I
 | One rank for every community | `samovar10` bench is species. Example communities use the rank named in [Benchmark](Benchmark) |
 | Baselines B1–B8 beyond contig Kraken2 | Not run |
 | GCN and path-aware resolvers | Not implemented |
+| `samovar10` bench colouring via MetaMetro ToCUMG | Open (#325 / CAM1-83): `bench`/`pipeline` still reads `whole_contig.output` with `cpp/kraken_count`, builds its own `taxon` palette, and ignores `--colouring`; `samovar10` metrics are still from `0.4.1` |
 
 Posterior weights are not stored in the MetaMetro uint8 colour mask. The mask is the set of taxa with positive weight. Weights stay in `intermediate/{dataset}/node_evidence.tsv` and in each hypothesis profile.
 
