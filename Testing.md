@@ -35,3 +35,8 @@ It does not download Kraken indexes, does not assemble reads, and does not requi
 
 - `tests/test_tocumg.py` (mandatory) covers multi-member unitig aggregation over `cdbg.color_weights`: `mapping.length` scaling, summation across members, fallback to `unitig.members` when `mapping` is empty, `cfa_to_unitig` priority over `unitig_id` collisions, filtering of zero/negative/NaN/inf/other-namespace weights, and omission of zero-weight taxa.
 - `tests/test_stability.py` (mandatory) stress-tests all five resolvers (`hard`, `probability_sum`, `genus_plurality`, `gated_neighbour`, `path_consensus`) on empty graphs, isolated components, self-loops and parallel edges, unknown taxids outside the loaded TAXDUMP, 5-run determinism, and input-order invariance. See `docs/stability-coverage.md` for details.
+
+## MetaMetro 0.37.0 compatibility, read-level compare, and `colourings_used` (#1372)
+
+- `tests/test_compare.py` (mandatory) verifies propagation of `bench_libraries` from `manifest.yaml` into comparison reports and read-level Kraken 2 baseline evaluation via `metametro.bench.scoring.read_binning` (both `nodes.dmp` and `Taxonomy` paths, plus explicit-error handling when truth tables are absent).
+- `tests/test_colourings_used.py` (mandatory) closes the two remaining `#199` gaps: `source` version/commit are read from `manifest.yaml` rather than the installed `metametro` version, and `edge_average` parameters are read from the manifest `edge_colouring` block.

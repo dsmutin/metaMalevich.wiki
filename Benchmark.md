@@ -105,3 +105,7 @@ On canonical `phage_10` (`phage_species_5_x10`, 903 labelled unitigs, unweighted
 | `path_consensus` | 99 | 0.197 | 707 | 0.875 | -0.050 | 880 | 0.967 | 190 | 0.673 | +0.607 |
 
 Takeaway: on an unweighted `kraken2` hit-list layer, raw Kraken 2 column 3 outperforms all current resolvers on species hits (`475`), genus F1 (`0.925`), and genus L1 (`0.066`), because uniform weights over the full hit list lose Kraken 2's dominant k-mer signal (motivating MetaMetro `0.35.0` weighted Kraken 2 colouring, `#1368`). `path_consensus` already beats raw Kraken 2 on family hits (`867 -> 880`) and deepest recall (`0.951 -> 0.967`), while `genus_plurality` recovers most of the L1 loss relative to unweighted `hard` (`0.753 -> 0.192`).
+
+### Library metadata and read-level Kraken 2 baseline (`#1372`)
+
+`metamalevich.compare.compare_bench_against_kraken2` propagates declared sequencing libraries from `manifest.yaml` into `report["libraries"]` via `metametro.bench.bench_libraries` (`MetaMetro 0.37.0`). When read-level Kraken 2 output and `read_to_genome.tsv` / numeric genome-to-taxid metadata are present, `score_read_level_kraken2` also reports read-binning metrics (`TP`, `FP`, `FN`, `VP`, sensitivity, PPV, F1, coverage) via `metametro.bench.scoring.read_binning`.
