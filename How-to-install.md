@@ -34,7 +34,7 @@ pytest -m mandatory
 
 ## MetaMetro
 
-[dsmutin/MetaMetro](https://github.com/dsmutin/MetaMetro) is a required dependency with an exact version in `pyproject.toml` (`metametro==0.30.8`). It is installed editable from the git submodule at `external/MetaMetro`, whose commit is the matching tag (`v0.30.8`, commit `e27c899`). Change the pin and the submodule commit together: `tests/test_paths.py` fails when the installed `metametro` version differs from the pin. MetaMetro is not installed from a git URL, because its version is read from the `VERSION` file at its repository root. Colouring methods (`kraken2`, `kaiju`, `composition_kmeans`, `read_depth`, `decaying`, and the rest of `metametro benchbuild --list-colourings`) and the community generators live in that repository. Its `full-tests` workflow runs `metametro benchbuild --all`.
+[dsmutin/MetaMetro](https://github.com/dsmutin/MetaMetro) is a required dependency with an exact version in `pyproject.toml` (`metametro==0.35.0`). It is installed editable from the git submodule at `external/MetaMetro`, whose commit is the matching tag (`v0.35.0`, commit `f556b1e`). Change the pin and the submodule commit together: `tests/test_paths.py` fails when the installed `metametro` version differs from the pin. MetaMetro is not installed from a git URL, because its version is read from the `VERSION` file at its repository root. Colouring methods (`kraken2`, `kaiju`, `composition_kmeans`, `read_depth`, `decaying`, and the rest of `metametro benchbuild --list-colourings`) and the community generators live in that repository. Its `full-tests` workflow runs `metametro benchbuild --all`.
 
 If the repository was cloned without `--recurse-submodules`:
 
@@ -44,7 +44,7 @@ pip install -e ./external/MetaMetro --no-deps
 pip install -e . --no-deps
 ```
 
-After moving the submodule to a new tag, reinstall both packages the same way so the installed versions match the pin. There is no `METAMETRO_SRC` override and no `sys.path` lookup. This package selects namespaces from a ToCUMG. It does not add a second colouring implementation.
+After moving the submodule to a new tag, reinstall both packages the same way so the installed versions match the pin. There is no `METAMETRO_SRC` override and no `sys.path` lookup. This package selects namespaces from a ToCUMG. In `solve` and `--metametro-bench`, it does not add a second colouring implementation (`bench`/`pipeline` on `samovar10` still builds its own `taxon` palette until #325 / CAM1-83 is migrated).
 
 ```bash
 python -m metamalevich --metametro-bench path/to/bench --colouring kraken2 --colouring decaying
