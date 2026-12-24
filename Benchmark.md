@@ -91,16 +91,17 @@ Each `metrics.yaml` records the section 36 fields that this run actually has: in
 
 ## Synthetic MetaMetro benches vs raw Kraken 2 baseline (#1369)
 
-`metamalevich.compare` provides reproducible comparisons of metaMalevich resolvers against the raw Kraken 2 (`hard`) baseline on MetaMetro synthetic benches (`bubble_strain_2`, `synthetic_reads_2`, `phage_10`) without needing an external Kraken 2 database in CI (`tests/test_compare.py`, full write-up in `docs/kraken2-baseline-comparison.md`).
+`metamalevich.compare` compares metaMalevich resolvers against the **raw Kraken 2 column-3 baseline** (`raw_kraken2`, parsed directly from `nodes.kraken` and scored with `solve._gold_metrics`) on MetaMetro synthetic benches (`bubble_strain_2`, `synthetic_reads_2`, `phage_10`) without requiring an external Kraken 2 database in CI (`tests/test_compare.py`, full write-up and reproduction snippet in `docs/kraken2-baseline-comparison.md`).
 
-On canonical `phage_10` (`phage_species_5_x10`, 903 labelled unitigs, identical across `kraken2` and `kraken2+composition_kmeans+decaying` with `max_profile_l1_diff = 0.0`):
+On canonical `phage_10` (`phage_species_5_x10`, 903 labelled unitigs, unweighted `kraken2` hit-list layer; identical across `kraken2` and `kraken2+composition_kmeans+decaying` by construction because `solve` reads only the `kraken2` namespace):
 
 | Resolver | Species hits | Species F1 | Genus hits | Genus F1 | Δ Genus F1 | Family hits | Deepest recall | Unresolved | Genus L1 | Δ Genus L1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `hard` (Kraken 2 baseline) | 113 | 0.222 | 718 | 0.883 | — | 863 | 0.949 | 180 | 0.753 | — |
-| `probability_sum` | 113 | 0.222 | 718 | 0.883 | +0.000 | 863 | 0.949 | 180 | 0.753 | +0.000 |
-| `genus_plurality` | 45 | 0.095 | 718 | 0.883 | +0.000 | 863 | 0.950 | 180 | 0.192 | -0.560 |
-| `gated_neighbour` | 54 | 0.113 | 642 | 0.825 | -0.058 | 858 | 0.939 | 249 | 0.729 | -0.023 |
-| `path_consensus` | 99 | 0.197 | 707 | 0.875 | -0.008 | 880 | 0.967 | 190 | 0.673 | -0.080 |
+| `raw_kraken2` (col 3 baseline) | 475 | 0.686 | 779 | 0.925 | — | 867 | 0.951 | 121 | 0.066 | — |
+| `hard` (unweighted hit list) | 113 | 0.222 | 718 | 0.883 | -0.041 | 863 | 0.949 | 180 | 0.753 | +0.687 |
+| `probability_sum` | 113 | 0.222 | 718 | 0.883 | -0.041 | 863 | 0.949 | 180 | 0.753 | +0.687 |
+| `genus_plurality` | 45 | 0.095 | 718 | 0.883 | -0.041 | 863 | 0.950 | 180 | 0.192 | +0.127 |
+| `gated_neighbour` | 54 | 0.113 | 642 | 0.825 | -0.100 | 858 | 0.939 | 249 | 0.729 | +0.663 |
+| `path_consensus` | 99 | 0.197 | 707 | 0.875 | -0.050 | 880 | 0.967 | 190 | 0.673 | +0.607 |
 
-Summary: `genus_plurality` cuts genus profile L1 by `-0.560` while keeping genus F1 at `0.883` (trading species hits `113 -> 45`), `path_consensus` improves family hits (`863 -> 880`) and deepest recall (`0.949 -> 0.967`) with `-0.080` genus L1, `gated_neighbour` hurts classification (`-0.058` genus F1, `249` unresolved), and all resolvers are completely invariant to adding non-taxonomic colouring layers.
+Takeaway: on an unweighted `kraken2` hit-list layer, raw Kraken 2 column 3 outperforms all current resolvers on species hits (`475`), genus F1 (`0.925`), and genus L1 (`0.066`), because uniform weights over the full hit list lose Kraken 2's dominant k-mer signal (motivating MetaMetro `0.35.0` weighted Kraken 2 colouring, `#1368`). `path_consensus` already beats raw Kraken 2 on family hits (`867 -> 880`) and deepest recall (`0.951 -> 0.967`), while `genus_plurality` recovers most of the L1 loss relative to unweighted `hard` (`0.753 -> 0.192`).
